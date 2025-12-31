@@ -194,12 +194,45 @@
         
         .click-text { font-size: 8px; color: #666; font-weight: bold; margin-top: 5px; padding: 0 5px; }
 
+        /* Widget de Doação Pix */
+        .pix-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border-left: 5px solid var(--accent-color);
+            z-index: 1000;
+            text-align: center;
+            max-width: 250px;
+        }
+
+        .pix-widget h4 { margin: 0 0 5px 0; color: var(--primary-color); font-size: 1rem; }
+        .pix-widget p { margin: 0 0 15px 0; font-size: 0.85rem; color: #666; }
+        
+        .btn-copy-pix {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8rem;
+            width: 100%;
+            transition: 0.3s;
+        }
+        .btn-copy-pix:hover { filter: brightness(1.1); }
+
         @media (max-width: 700px) {
             header h1 { font-size: 2.2rem; }
             #pet-card, #certidao { width: 95vw; padding: 15px; }
             .info-grid { grid-template-columns: 1fr; }
             .tool-selector { flex-direction: column; width: 80%; }
             .btn-action { width: 100%; justify-content: center; }
+            .pix-widget { right: 10px; left: 10px; max-width: none; }
         }
     </style>
 </head>
@@ -303,6 +336,12 @@
         </div>
     </div>
 
+    <div class="pix-widget">
+        <h4>Gostou da idéia?</h4>
+        <p>Ajuda a página com R$ 1,00</p>
+        <button class="btn-copy-pix" onclick="copyPix()" id="pixBtn">COPIAR CHAVE PIX</button>
+    </div>
+
     <footer style="margin: 50px 0; color: var(--secondary-color); font-size: 0.9rem;">
         &copy; 2025 Rondonópolis Pet - Todos os direitos reservados.
     </footer>
@@ -358,9 +397,8 @@
                 const ctx = tempCanvas.getContext('2d');
                 
                 if(mode === 'rg') {
-                    // Proporção CR-80: 86mm x 54mm (aprox 1.59)
-                    tempCanvas.width = 1016; // 8.6cm em 300dpi
-                    tempCanvas.height = 638; // 5.4cm em 300dpi
+                    tempCanvas.width = 1016; 
+                    tempCanvas.height = 638; 
                 } else {
                     tempCanvas.width = canvas.width;
                     tempCanvas.height = canvas.height;
@@ -377,7 +415,6 @@
                 const imgData = canvas.toDataURL('image/png');
                 
                 if(mode === 'rg') {
-                    // Padrão Internacional CR-80 (Cartão/CNH): 8.6cm x 5.4cm
                     pdf.addImage(imgData, 'PNG', 10, 10, 86, 54);
                 } else {
                     const width = pdf.internal.pageSize.getWidth();
@@ -386,6 +423,21 @@
                 }
                 pdf.save(fileName + '.pdf');
             }
+        }
+
+        function copyPix() {
+            const pixKey = "agronomopontes@gmail.com";
+            const btn = document.getElementById('pixBtn');
+            
+            navigator.clipboard.writeText(pixKey).then(() => {
+                const originalText = btn.innerText;
+                btn.innerText = "✓ COPIADO!";
+                btn.style.background = "#2d5a27";
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.background = "var(--accent-color)";
+                }, 2000);
+            });
         }
     </script>
 </body>
