@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rondonópolis Pet - Portal do Seu Melhor Amigo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2d5a27;
+            --secondary-color: #4a7c59;
+            --accent-color: #ef6c00;
+            --bg-light: #f4f9f4;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-light);
+            color: #333;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Fundo Animado Profissional */
+        .animated-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #e9f5db 0%, #cfdbd5 100%);
+            overflow: hidden;
+        }
+
+        .floating-icon {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.1;
+            animation: floatUp 20s infinite linear;
+            user-select: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.15; }
+            90% { opacity: 0.15; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            max-width: 800px;
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            color: var(--primary-color);
+            margin: 0;
+            letter-spacing: -1px;
+            text-transform: uppercase;
+        }
+
+        /* Seção de Seleção */
+        .tool-selector {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .btn-toggle {
+            padding: 15px 30px;
+            border: 2px solid var(--primary-color);
+            background: transparent;
+            color: var(--primary-color);
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-toggle.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Containers de Documentos */
+        .document-container {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .document-container.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilização Geral de Cards */
+        .card-preview {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        /* --- Estilos Específicos do RG --- */
+        #pet-card {
+            width: 450px;
+            background-color: #c5e1cd;
+            border: 2px solid #2d5a3a;
+            border-radius: 10px;
+            padding: 15px;
+            color: #1a3c26;
+        }
+
+        /* --- Estilos Específicos da Certidão --- */
+        #certidao {
+            width: 650px;
+            background: #f4f9f4;
+            border: 12px solid;
+            border-image: repeating-linear-gradient(45deg, #a3d3a3, #a3d3a3 10px, #7bb37b 10px, #7bb37b 20px) 20;
+            padding: 40px;
+        }
+
+        /* Botões de Ação Profissionais */
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-action {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: white;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .btn-png { background: var(--primary-color); }
+        .btn-pdf { background: var(--accent-color); }
+        
+        .btn-action:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 20px rgba(0,0,0,0.15);
+            filter: brightness(1.1);
+        }
+
+        /* Grid de informações */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .field-box {
+            background: rgba(255,255,255,0.6);
+            padding: 8px;
+            border-radius: 6px;
+            border-bottom: 1px solid var(--secondary-color);
+        }
+
+        .label { font-size: 10px; font-weight: bold; color: var(--primary-color); text-transform: uppercase; }
+        .value { font-size: 13px; outline: none; display: block; min-height: 18px; }
+
+        /* Reutilizando classes */
+        .photo-box-rg { width: 130px; height: 140px; border: 1px solid #2d5a3a; background: #fff; cursor: pointer; overflow: hidden; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .photo-cert { width: 200px; height: 240px; border: 1px solid #999; margin: 0 auto 20px; background: #fff; cursor: pointer; }
+        .editable-sig { font-family: 'Brush Script MT', cursive; font-size: 24px; border: none; background: transparent; text-align: center; width: 100%; outline: none; }
+        
+        .click-text { font-size: 8px; color: #666; font-weight: bold; margin-top: 5px; padding: 0 5px; }
+
+        @media (max-width: 700px) {
+            header h1 { font-size: 2.2rem; }
+            #pet-card, #certidao { width: 95vw; padding: 15px; }
+            .info-grid { grid-template-columns: 1fr; }
+            .tool-selector { flex-direction: column; width: 80%; }
+            .btn-action { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="animated-bg" id="bg"></div>
+
+    <header>
+        <h1>Rondonópolis Pet</h1>
+    </header>
+
+    <div class="tool-selector">
+        <button class="btn-toggle active" onclick="switchTool('rg', this)">GERADOR DE RG</button>
+        <button class="btn-toggle" onclick="switchTool('certidao', this)">GERADOR DE CERTIDÃO</button>
+    </div>
+
+    <div id="container-rg" class="document-container active">
+        <div id="pet-card" class="card-preview">
+            <div style="text-align: center; border-bottom: 2px solid #2d5a3a; margin-bottom: 15px;">
+                <h2 style="font-size: 18px; margin:0;">REGISTRO DOS ANIMAIS DO BRASIL</h2>
+                <p style="font-size: 14px; font-weight: bold; color: #4a7c59; margin: 5px 0;">RONDONÓPOLIS PET</p>
+            </div>
+
+            <div style="display: flex; justify-content: space-around; margin-bottom: 15px;">
+                <div class="photo-box-rg" onclick="document.getElementById('in-rg-1').click()">
+                    <img id="img-rg-1" src="https://cdn-icons-png.flaticon.com/512/107/107139.png" style="width:50px; height:50px; opacity:0.3;">
+                    <span class="click-text">DIGITAL / PATA<br>CLICK AQUI PARA ESCOLHER A FOTO</span>
+                </div>
+                <div class="photo-box-rg" onclick="document.getElementById('in-rg-2').click()">
+                    <img id="img-rg-2" src="https://cdn-icons-png.flaticon.com/512/620/620851.png" style="width:50px; height:50px; opacity:0.3;">
+                    <span class="click-text">FOTO DO PET<br>CLICK AQUI PARA ESCOLHER A FOTO</span>
+                </div>
+            </div>
+
+            <input type="file" id="in-rg-1" hidden onchange="preview(this, 'img-rg-1')">
+            <input type="file" id="in-rg-2" hidden onchange="preview(this, 'img-rg-2')">
+
+            <div style="text-align: center; border-top: 1px solid #2d5a3a; padding-top: 5px; margin-bottom: 15px;">
+                <input type="text" class="editable-sig" placeholder="Assinatura do Pet">
+                <div style="font-size: 9px; font-weight: bold;">ASSINATURA</div>
+            </div>
+
+            <div class="info-grid">
+                <div class="field-box"><span class="label">Nome</span><span class="value" contenteditable="true">Ex: Thor</span></div>
+                <div class="field-box"><span class="label">Registro</span><span class="value" contenteditable="true">000.123-A</span></div>
+                <div class="field-box"><span class="label">Nascimento</span><span class="value" contenteditable="true">01/01/2024</span></div>
+                <div class="field-box"><span class="label">Espécie</span><span class="value" contenteditable="true">Canina</span></div>
+                <div class="field-box"><span class="label">Raça</span><span class="value" contenteditable="true">Pug</span></div>
+                <div class="field-box"><span class="label">Sexo</span><span class="value" contenteditable="true">Macho</span></div>
+                <div class="field-box" style="grid-column: span 2;"><span class="label">Tutores</span><span class="value" contenteditable="true">Seu Nome Aqui</span></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-action btn-png" onclick="exportDoc('rg', 'png')">💾 Salvar RG em PNG</button>
+            <button class="btn-action btn-pdf" onclick="exportDoc('rg', 'pdf')">📄 Gerar PDF do RG</button>
+        </div>
+    </div>
+
+    <div id="container-certidao" class="document-container">
+        <div id="certidao" class="card-preview">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/b/bf/Coat_of_arms_of_Brazil.svg" style="width: 50px;">
+                <h2 style="color: #002d5a; margin: 10px 0; font-size: 20px;">CERTIDÃO DE NASCIMENTO PET</h2>
+            </div>
+
+            <div class="main-layout-cert" style="display: grid; grid-template-columns: 200px 1fr; gap: 20px;">
+                <div class="photo-cert" onclick="document.getElementById('in-cert').click()">
+                    <img id="img-cert" src="https://images.unsplash.com/photo-1517849845537-4d257902454a?q=80&w=300" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <input type="file" id="in-cert" hidden onchange="preview(this, 'img-cert')">
+
+                <div class="info-grid">
+                    <div class="field-box"><span class="label">Cidade</span><span class="value" contenteditable="true">Rondonópolis</span></div>
+                    <div class="field-box"><span class="label">Data</span><span class="value" contenteditable="true">30/12/2025</span></div>
+                    <div class="field-box"><span class="label">Peso</span><span class="value" contenteditable="true">5kg</span></div>
+                    <div class="field-box"><span class="label">Cor</span><span class="value" contenteditable="true">Caramelo</span></div>
+                </div>
+            </div>
+
+            <div class="info-grid" style="grid-template-columns: 1fr; margin-top: 15px;">
+                <div class="field-box"><span class="label">Nome Completo</span><span class="value" style="font-weight: bold;" contenteditable="true">NOME DO PET</span></div>
+                <div class="field-box"><span class="label">Guardiões</span><span class="value" contenteditable="true">NOME DOS TUTORES</span></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-top: 40px;">
+                <div style="width: 45%; text-align: center; border-top: 1px solid #333;">
+                    <input type="text" class="editable-sig" value="Assinatura Pet">
+                    <div style="font-size: 10px; font-weight: bold;">ANIMAL</div>
+                </div>
+                <div style="width: 45%; text-align: center; border-top: 1px solid #333;">
+                    <input type="text" class="editable-sig" value="Assinatura Tutor">
+                    <div style="font-size: 10px; font-weight: bold;">GUARDIÃO</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-action btn-png" onclick="exportDoc('cert', 'png')">💾 Salvar Certidão PNG</button>
+            <button class="btn-action btn-pdf" onclick="exportDoc('cert', 'pdf')">📄 Gerar PDF Certidão</button>
+        </div>
+    </div>
+
+    <footer style="margin: 50px 0; color: var(--secondary-color); font-size: 0.9rem;">
+        &copy; 2025 Rondonópolis Pet - Todos os direitos reservados.
+    </footer>
+
+    <script>
+        const bg = document.getElementById('bg');
+        const icons = ['🐾', '🦴', '🐶', '🐕', '🐱', '❤️'];
+        for (let i = 0; i < 20; i++) {
+            const el = document.createElement('div');
+            el.className = 'floating-icon';
+            el.innerText = icons[Math.floor(Math.random() * icons.length)];
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.animationDelay = Math.random() * 15 + 's';
+            el.style.fontSize = (Math.random() * 20 + 20) + 'px';
+            bg.appendChild(el);
+        }
+
+        function switchTool(tool, btn) {
+            document.querySelectorAll('.document-container').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.btn-toggle').forEach(b => b.classList.remove('active'));
+            document.getElementById('container-' + tool).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function preview(input, targetId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = document.getElementById(targetId);
+                    img.src = e.target.result;
+                    img.style.opacity = "1";
+                    img.style.width = "100%";
+                    img.style.height = "100%";
+                    img.style.objectFit = "cover";
+                    if(img.nextElementSibling) img.nextElementSibling.style.display = 'none';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function exportDoc(mode, type) {
+            const element = mode === 'rg' ? document.getElementById('pet-card') : document.getElementById('certidao');
+            const fileName = mode === 'rg' ? 'RG_Pet_Rondonopolis' : 'Certidao_Pet_Rondonopolis';
+
+            const canvas = await html2canvas(element, { 
+                scale: 4, 
+                backgroundColor: null,
+                useCORS: true 
+            });
+
+            if (type === 'png') {
+                const tempCanvas = document.createElement('canvas');
+                const ctx = tempCanvas.getContext('2d');
+                
+                if(mode === 'rg') {
+                    // Proporção CR-80: 86mm x 54mm (aprox 1.59)
+                    tempCanvas.width = 1016; // 8.6cm em 300dpi
+                    tempCanvas.height = 638; // 5.4cm em 300dpi
+                } else {
+                    tempCanvas.width = canvas.width;
+                    tempCanvas.height = canvas.height;
+                }
+                
+                ctx.drawImage(canvas, 0, 0, tempCanvas.width, tempCanvas.height);
+                const link = document.createElement('a');
+                link.download = fileName + '.png';
+                link.href = tempCanvas.toDataURL('image/png');
+                link.click();
+            } else {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgData = canvas.toDataURL('image/png');
+                
+                if(mode === 'rg') {
+                    // Padrão Internacional CR-80 (Cartão/CNH): 8.6cm x 5.4cm
+                    pdf.addImage(imgData, 'PNG', 10, 10, 86, 54);
+                } else {
+                    const width = pdf.internal.pageSize.getWidth();
+                    const height = (canvas.height * width) / canvas.width;
+                    pdf.addImage(imgData, 'PNG', 0, 10, width, height);
+                }
+                pdf.save(fileName + '.pdf');
+            }
+        }
+    </script>
+</body>
+</html>
